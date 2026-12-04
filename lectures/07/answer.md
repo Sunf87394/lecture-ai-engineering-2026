@@ -4,33 +4,80 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行： Plan: 36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
 
-```
+```# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
+ ```
+- STEP 4 の apply の最後の行：Apply complete! Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：EVA9BNPAMXYS8
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：HTTP/2 401
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+Bedrock response: {"output": {"message": {"content": [{"text": "RAG（Retrieval-Augmented Generation）は、生成型AIが情報源から関連データを検索し、それを使用してより正確で文脈に即した応答を生成する技術です。これにより、AIの回答の信頼性と正確性が向上します。主に大規模なデータセットを利用し、質問に対して適切な情報を引き出して応答を構築します。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 15, "outputTokens": 93, "totalTokens": 108, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-04T12:42:32.068000+00:00 2026/12/04/[$LATEST]b140aab68788438e9fe0341a33a5109f REPORT RequestId: 648c6c66-42fc-4a38-8c4f-1f0852b34b70   Duration: 5539.05 ms    Billed Duration: 5889 ms        Memory Size: 128 MB    Max Memory Used: 92 MB  Init Duration: 349.41 ms
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：TerraformによるAWS環境の構築と、Cognitoによる認証・アクセス制御、CloudWatchによる実行状況の確認を理解した。また、Bedrockの利用制限が発生した際に、共有Bedrockへ自動的に切り替わるフォールバック処理を確認できた。
 
 ## 宿題
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
+- どこまで進んだか：基礎 
+- やったこと：TerraformによるAWS環境の構築、チャットアプリのデプロイ、認証、AI応答、ログの確認。
+- 基礎の記録（Cognitoによるログイン認証と未認証時のHTTP 401応答を確認。CloudFront、S3、API Gateway、Lambda、Bedrockによるシステム構成を確認。入力15トークン、出力93トークン。月額試算は未実施。
+- AI ツールを使った箇所と、自分で確かめた範囲：自分で確かめた範囲：ChatGPTを利用してコマンドの理解、エラー対応、作業手順を確認。AWS環境の構築、ログイン、AI応答、API応答、Lambdaログは自分で実行して確認した。
+- 気づき・疑問：IaCによる環境構築の再現性と、認証・アクセス制御・ログ監視の重要性を理解した。今後は運用コストの試算と構成変更による影響の確認を行いたい。
 
 ### 実装 の記録
 
